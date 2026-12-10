@@ -16,6 +16,8 @@
 - **Lint:** `poetry run ruff check .`
 - **Format check:** `poetry run ruff format --check .`
 - **Typecheck:** `poetry run mypy`
+- **Security scan (Bandit & Lint):** `poetry run ruff check --select S aws_regions/` and `poetry run bandit -r aws_regions -ll`
+- **Dependency audit:** `poetry run pip-audit`
 - **Required services / env for tests:** none (cassettes recorded with vcrpy)
 - **CI entry point:** `.github/workflows/ci.yml` runs `poetry run ruff check .`, `poetry run ruff format --check .`, `poetry run mypy`, and `poetry run pytest --cov=aws_regions`
 

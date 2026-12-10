@@ -35,9 +35,11 @@ packages = [{ include = "aws_regions" }]
 
 [dependency-groups]
 dev = [
+    "bandit",
     "bumpversion",
     "coverage",
     "mypy",
+    "pip-audit",
     "pytest",
     "pytest-cov",
     "ruff",
