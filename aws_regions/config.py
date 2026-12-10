@@ -36,11 +36,11 @@ class Config:
         return cls(**attrs)
 
     def get_custom_regions(self, partition: str) -> list[str]:
-        regions: list[str] = getattr(self, f"regions_{partition.replace('-', '_')}")
+        regions: list[str] = getattr(self, f"regions_{partition.replace('-', '_')}", [])
         return regions
 
     def get_custom_ignored_regions(self, partition: str) -> list[str]:
         regions: list[str] = getattr(
-            self, f"ignored_regions_{partition.replace('-', '_')}"
+            self, f"ignored_regions_{partition.replace('-', '_')}", []
         )
         return regions
