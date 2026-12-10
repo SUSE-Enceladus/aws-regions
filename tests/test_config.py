@@ -36,3 +36,9 @@ def test_get_custom_ignored_regions():
     assert config.get_custom_ignored_regions("aws") == ["ignored-1"]
     assert config.get_custom_ignored_regions("aws-cn") == ["ignored-2"]
     assert config.get_custom_ignored_regions("aws-us-gov") == []
+
+
+def test_get_custom_regions_unknown_partition():
+    config = Config()
+    assert config.get_custom_regions("unknown-partition") == []
+    assert config.get_custom_ignored_regions("unknown-partition") == []
