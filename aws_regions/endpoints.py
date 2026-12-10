@@ -47,7 +47,9 @@ def get_config(config_file: str = "") -> Config:
 
 @lru_cache(maxsize=128)
 def get_endpoints() -> dict[str, Any]:
-    data: dict[str, Any] = requests.get(endpoints_url).json()
+    response = requests.get(endpoints_url, timeout=30)
+    response.raise_for_status()
+    data: dict[str, Any] = response.json()
     return data
 
 
