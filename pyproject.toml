@@ -1,0 +1,60 @@
+[project]
+name = "aws-regions"
+version = "0.6.0"
+description = "Provides functions to get up-to-date AWS regions lists."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+    { name = "SUSE", email = "public-cloud-dev@susecloud.net" }
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "requests",
+    "PyYAML",
+]
+
+[project.urls]
+Homepage = "https://github.com/SUSE-Enceladus/aws-regions"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{ include = "aws_regions" }]
+
+[dependency-groups]
+dev = [
+    "bumpversion",
+    "coverage",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "vcrpy",
+]
+
+[tool.ruff]
+target-version = "py310"
+exclude = [
+    "data",
+]
+
+[tool.ruff.lint]
+select = ["E", "F"]
+
+[tool.pytest.ini_options]
+norecursedirs = ["data"]
+testpaths = ["tests"]
+
+[tool.coverage.report]
+fail_under = 100
