@@ -27,6 +27,9 @@ jobs:
       run: |
         poetry run ruff check .
         poetry run ruff format --check .
+    - name: Type check with mypy
+      run: |
+        poetry run mypy
     - name: Test with pytest
       run: |
         poetry run pytest --cov=aws_regions

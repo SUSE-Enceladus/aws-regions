@@ -30,7 +30,7 @@ class Config:
             for k, v in yaml_data[section].items():
                 attr = f"{section}_{k}"
                 attr_type = fields.get(attr, None)
-                if attr_type:
+                if callable(attr_type):
                     attrs[attr] = attr_type(v)
 
         return cls(**attrs)

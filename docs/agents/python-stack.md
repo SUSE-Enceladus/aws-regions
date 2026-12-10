@@ -15,9 +15,9 @@
 - **Run single test file:** `poetry run pytest tests/test_config.py`
 - **Lint:** `poetry run ruff check .`
 - **Format check:** `poetry run ruff format --check .`
-- **Typecheck:** unconfigured (no typechecker configured in legacy setup)
+- **Typecheck:** `poetry run mypy`
 - **Required services / env for tests:** none (cassettes recorded with vcrpy)
-- **CI entry point:** `.github/workflows/ci.yml` runs `poetry run ruff check .` and `poetry run pytest --cov=aws_regions`
+- **CI entry point:** `.github/workflows/ci.yml` runs `poetry run ruff check .`, `poetry run ruff format --check .`, `poetry run mypy`, and `poetry run pytest --cov=aws_regions`
 
 ## Architecture & Frameworks
 - **Web Framework:** None (library)
