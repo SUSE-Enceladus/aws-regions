@@ -16,6 +16,8 @@
 - **Lint:** `poetry run ruff check .`
 - **Format check:** `poetry run ruff format --check .`
 - **Typecheck:** `poetry run mypy`
+- **Security scan (Bandit & Lint):** `poetry run ruff check --select S aws_regions/` and `poetry run bandit -r aws_regions -ll`
+- **Dependency audit:** `poetry run pip-audit`
 - **Required services / env for tests:** none (cassettes recorded with vcrpy)
 - **CI entry point:** `.github/workflows/ci.yml` runs `poetry run ruff check .`, `poetry run ruff format --check .`, `poetry run mypy`, and `poetry run pytest --cov=aws_regions`
 
@@ -27,12 +29,12 @@
 - **Database / ORM:** None
 
 ## Domain Docs Layout
-- **Glossary:** none yet
-- **ADRs:** none yet
+- **Glossary:** `GLOSSARY.md`
+- **ADRs:** `docs/adr/` (`docs/adr/0001-baseline-architecture.md`)
 
 ## Project-Specific Conventions
 - **Async Model:** Synchronous
-- **Type Strictness:** Untyped legacy codebase; full annotations not yet enforced
+- **Type Strictness:** Statically typed with Mypy (`check_untyped_defs = true`, `warn_return_any = true`); full return type annotations enforced on public interfaces
 - **Python Floor Syntax Availability (Python 3.10):**
   - **Allowed:** `X | Y` union syntax, `match` statements.
   - **Not available:** `ExceptionGroup` / `TaskGroup` / `tomllib` (requires Python 3.11+), `type` statement aliases and `typing.override` (requires Python 3.12+).

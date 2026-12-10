@@ -29,7 +29,8 @@ The codebase targets Python `>=3.10` and is packaged with PEP 621 using Poetry.
 - **`tests/test_endpoints.py`**: Uses `vcrpy` to record and replay HTTP interactions deterministically against `tests/cassettes/get_all_regions.yml`, scrubbing sensitive headers.
 - **`tests/test_config.py`**: Tests configuration loading and fallback defaults against fixture files in `tests/data/test.config`.
 
-## Known Technical Debt / Constraints
-- **Unchecked HTTP Errors**: `requests.get(endpoints_url).json()` does not call `raise_for_status()` or handle network timeouts; failure modes propagate as raw `requests` exceptions.
-- **Missing Partition Error Handling**: `get_partition_data()` returns `None` if an invalid partition name is passed, causing an unhandled `TypeError` in `get_regions()` when indexing `None['regions']`.
-- **Type Annotations**: Core functions in `endpoints.py` have partial type annotations; return types are unannotated.
+## Hardening & Resolved Debt
+- **Outbound HTTP Protection**: `requests.get()` in `get_endpoints()` specifies `timeout=30` to prevent hanging connections and calls `response.raise_for_status()` to surface HTTP errors prior to JSON deserialization.
+- **Partition Lookup Safety**: `get_regions()` handles non-existent partitions gracefully (`if not partition_data: return []`), and `Config` custom region lookups provide empty list fallbacks.
+- **Type Annotations**: Core functions in `endpoints.py` and `config.py` carry full parameter and return type annotations verified by Mypy under Python 3.10.
+- **Defensive YAML Deserialization**: `Config.load_from_file()` validates `isinstance(yaml_data, dict)` and falls back to an empty `Config()` on empty or non-mapping files.
