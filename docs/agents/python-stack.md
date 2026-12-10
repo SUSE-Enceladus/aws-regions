@@ -27,12 +27,12 @@
 - **Database / ORM:** None
 
 ## Domain Docs Layout
-- **Glossary:** none yet
-- **ADRs:** none yet
+- **Glossary:** `GLOSSARY.md`
+- **ADRs:** `docs/adr/` (`docs/adr/0001-baseline-architecture.md`)
 
 ## Project-Specific Conventions
 - **Async Model:** Synchronous
-- **Type Strictness:** Untyped legacy codebase; full annotations not yet enforced
+- **Type Strictness:** Statically typed with Mypy (`check_untyped_defs = true`, `warn_return_any = true`); full return type annotations enforced on public interfaces
 - **Python Floor Syntax Availability (Python 3.10):**
   - **Allowed:** `X | Y` union syntax, `match` statements.
   - **Not available:** `ExceptionGroup` / `TaskGroup` / `tomllib` (requires Python 3.11+), `type` statement aliases and `typing.override` (requires Python 3.12+).
