@@ -23,9 +23,10 @@ jobs:
     - name: Install dependencies
       run: |
         poetry install
-    - name: Lint with ruff
+    - name: Lint and format check with ruff
       run: |
         poetry run ruff check .
+        poetry run ruff format --check .
     - name: Test with pytest
       run: |
         poetry run pytest --cov=aws_regions

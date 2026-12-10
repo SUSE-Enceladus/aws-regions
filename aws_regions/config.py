@@ -1,7 +1,7 @@
 import dataclasses
-import yaml
-
 from dataclasses import dataclass, field
+
+import yaml
 
 
 @dataclass
@@ -17,7 +17,7 @@ class Config:
 
     @classmethod
     def load_from_file(cls, filename):
-        with open(filename, 'r') as fh:
+        with open(filename, "r") as fh:
             yaml_data = yaml.safe_load(fh)
 
         attrs = {}
@@ -36,7 +36,7 @@ class Config:
         return cls(**attrs)
 
     def get_custom_regions(self, partition):
-        return getattr(self, f'regions_{partition.replace("-", "_")}')
+        return getattr(self, f"regions_{partition.replace('-', '_')}")
 
     def get_custom_ignored_regions(self, partition):
-        return getattr(self, f'ignored_regions_{partition.replace("-", "_")}')
+        return getattr(self, f"ignored_regions_{partition.replace('-', '_')}")
