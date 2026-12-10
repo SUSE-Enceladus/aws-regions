@@ -20,6 +20,7 @@
 
 import os
 from functools import lru_cache
+from typing import Any
 
 import requests
 
@@ -33,7 +34,7 @@ partition_names = ("aws", "aws-cn", "aws-us-gov", "aws-eusc")
 default_config_file = "~/.config/aws_regions.config"
 
 
-def get_config(config_file: str = ""):
+def get_config(config_file: str = "") -> Config:
     config_file = os.path.expanduser(config_file or default_config_file)
 
     try:
@@ -45,20 +46,27 @@ def get_config(config_file: str = ""):
 
 
 @lru_cache(maxsize=128)
-def get_endpoints():
-    return requests.get(endpoints_url).json()
+def get_endpoints() -> dict[str, Any]:
+    data: dict[str, Any] = requests.get(endpoints_url).json()
+    return data
 
 
-def get_partition_data(partition: str):
+def get_partition_data(partition: str) -> dict[str, Any] | None:
     endpoints = get_endpoints()
 
     for partition_data in endpoints["partitions"]:
         if partition_data["partition"] == partition:
-            return partition_data
+            data: dict[str, Any] = partition_data
+            return data
+
+    return None
 
 
-def get_regions(partition: str = "aws", config_file: str = ""):
+def get_regions(partition: str = "aws", config_file: str = "") -> list[str]:
     partition_data = get_partition_data(partition)
+    if not partition_data:
+        return []
+
     config = get_config(config_file)
     additional_regions = config.get_custom_regions(partition)
     all_regions = list(set(list(partition_data["regions"].keys()) + additional_regions))
@@ -69,7 +77,7 @@ def get_regions(partition: str = "aws", config_file: str = ""):
     )
 
 
-def get_all_regions(config_file: str = ""):
+def get_all_regions(config_file: str = "") -> list[str]:
     regions = []
 
     for name in partition_names:
