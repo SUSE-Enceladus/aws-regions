@@ -36,3 +36,33 @@ def test_get_custom_ignored_regions():
     assert config.get_custom_ignored_regions("aws") == ["ignored-1"]
     assert config.get_custom_ignored_regions("aws-cn") == ["ignored-2"]
     assert config.get_custom_ignored_regions("aws-us-gov") == []
+
+
+def test_get_custom_regions_unknown_partition():
+    config = Config()
+    assert config.get_custom_regions("unknown-partition") == []
+    assert config.get_custom_ignored_regions("unknown-partition") == []
+
+
+def test_load_from_empty_yaml(tmp_path):
+    empty_file = tmp_path / "empty.config"
+    empty_file.write_text("")
+    config = Config.load_from_file(str(empty_file))
+    assert isinstance(config, Config)
+    assert config.regions_aws == []
+
+
+def test_load_from_non_dict_yaml(tmp_path):
+    invalid_file = tmp_path / "invalid.config"
+    invalid_file.write_text("- item1\n- item2\n")
+    config = Config.load_from_file(str(invalid_file))
+    assert isinstance(config, Config)
+    assert config.regions_aws == []
+
+
+def test_load_from_yaml_with_invalid_section(tmp_path):
+    invalid_section_file = tmp_path / "invalid_section.config"
+    invalid_section_file.write_text("regions:\n  - item1\n")
+    config = Config.load_from_file(str(invalid_section_file))
+    assert isinstance(config, Config)
+    assert config.regions_aws == []

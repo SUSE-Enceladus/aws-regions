@@ -20,14 +20,19 @@ class Config:
         with open(filename, "r") as fh:
             yaml_data = yaml.safe_load(fh)
 
+        if not isinstance(yaml_data, dict):
+            return cls()
+
         attrs = {}
         fields = {}
 
         for f in dataclasses.fields(cls):
             fields[f.name] = f.type
 
-        for section in yaml_data.keys():
-            for k, v in yaml_data[section].items():
+        for section, section_data in yaml_data.items():
+            if not isinstance(section_data, dict):
+                continue
+            for k, v in section_data.items():
                 attr = f"{section}_{k}"
                 attr_type = fields.get(attr, None)
                 if callable(attr_type):
@@ -36,11 +41,11 @@ class Config:
         return cls(**attrs)
 
     def get_custom_regions(self, partition: str) -> list[str]:
-        regions: list[str] = getattr(self, f"regions_{partition.replace('-', '_')}")
+        regions: list[str] = getattr(self, f"regions_{partition.replace('-', '_')}", [])
         return regions
 
     def get_custom_ignored_regions(self, partition: str) -> list[str]:
         regions: list[str] = getattr(
-            self, f"ignored_regions_{partition.replace('-', '_')}"
+            self, f"ignored_regions_{partition.replace('-', '_')}", []
         )
         return regions
