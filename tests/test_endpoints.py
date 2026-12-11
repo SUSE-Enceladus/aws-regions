@@ -168,3 +168,37 @@ def test_get_endpoints_raises_for_status_when_http_error(monkeypatch):
     monkeypatch.setattr(requests, "get", mock_get)
     with pytest.raises(requests.HTTPError, match="404 Client Error"):
         get_endpoints()
+
+
+@vcr.use_cassette(
+    "tests/cassettes/get_all_regions.yml", before_record_response=scrub_headers()
+)
+def test_get_regions_returns_sorted_regions_without_duplicates(tmp_path):
+    config_file = tmp_path / "aws_regions.config"
+    config_file.write_text(
+        "regions:\n  aws:\n    - zz-custom-1\n    - us-east-1\n"
+        "ignored_regions:\n  aws:\n    - me-central-1\n"
+    )
+
+    regions = get_regions(config_file=str(config_file))
+
+    assert regions == sorted(set(regions))
+    assert regions.count("us-east-1") == 1
+    assert regions[-1] == "zz-custom-1"
+    assert "me-central-1" not in regions
+
+
+@vcr.use_cassette(
+    "tests/cassettes/get_all_regions.yml", before_record_response=scrub_headers()
+)
+def test_get_all_regions_keeps_partition_order_with_sorted_regions():
+    regions = get_all_regions(config_file="tests/data/no.config")
+
+    assert regions == (
+        get_regions("aws", config_file="tests/data/no.config")
+        + get_regions("aws-cn", config_file="tests/data/no.config")
+        + get_regions("aws-us-gov", config_file="tests/data/no.config")
+        + get_regions("aws-eusc", config_file="tests/data/no.config")
+    )
+    assert regions[0] == "af-south-1"
+    assert regions[-1] == "eusc-de-east-1"

@@ -70,13 +70,9 @@ def get_regions(partition: str = "aws", config_file: str = "") -> list[str]:
         return []
 
     config = get_config(config_file)
-    additional_regions = config.get_custom_regions(partition)
-    all_regions = list(set(list(partition_data["regions"].keys()) + additional_regions))
-    return list(
-        filter(
-            lambda r: r not in config.get_custom_ignored_regions(partition), all_regions
-        )
-    )
+    regions = set(partition_data["regions"]) | set(config.get_custom_regions(partition))
+    regions -= set(config.get_custom_ignored_regions(partition))
+    return sorted(regions)
 
 
 def get_all_regions(config_file: str = "") -> list[str]:
