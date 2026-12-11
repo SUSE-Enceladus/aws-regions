@@ -1,6 +1,9 @@
 import os
 
-from aws_regions.config import Config
+import pytest
+import yaml
+
+from aws_regions.config import Config, ConfigError
 
 
 def test_defaults():
@@ -73,3 +76,13 @@ def test_load_from_yaml_ignores_unknown_keys(tmp_path):
     unknown_key_file.write_text("regions:\n  unknown-partition:\n    - item1\n")
     config = Config.load_from_file(str(unknown_key_file))
     assert config == Config()
+
+
+def test_load_from_invalid_yaml_raises_config_error_naming_the_file(tmp_path):
+    broken_file = tmp_path / "broken.config"
+    broken_file.write_text("regions: [unclosed\n")
+
+    with pytest.raises(ConfigError, match="broken.config") as exc_info:
+        Config.load_from_file(str(broken_file))
+
+    assert isinstance(exc_info.value.__cause__, yaml.YAMLError)

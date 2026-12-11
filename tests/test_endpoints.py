@@ -2,6 +2,7 @@ import pytest
 import requests
 import vcr
 
+from aws_regions.config import ConfigError
 from aws_regions.endpoints import get_all_regions, get_endpoints, get_regions
 
 
@@ -202,3 +203,14 @@ def test_get_all_regions_keeps_partition_order_with_sorted_regions():
     )
     assert regions[0] == "af-south-1"
     assert regions[-1] == "eusc-de-east-1"
+
+
+@vcr.use_cassette(
+    "tests/cassettes/get_all_regions.yml", before_record_response=scrub_headers()
+)
+def test_get_regions_raises_config_error_for_invalid_yaml(tmp_path):
+    broken_file = tmp_path / "broken.config"
+    broken_file.write_text("regions: [unclosed\n")
+
+    with pytest.raises(ConfigError, match="invalid YAML"):
+        get_regions(config_file=str(broken_file))

@@ -10,6 +10,9 @@ Unreleased
   while parsing the body.
 - `get_regions` returns an empty list for a partition that is not in the
   endpoints data instead of raising `TypeError`.
+- A configuration file that is not valid YAML now raises
+  `aws_regions.config.ConfigError`, naming the file, instead of leaking
+  `yaml.YAMLError`. A missing file is still ignored.
 - Configuration files that are empty, are not a mapping, or contain
   sections that are not mappings no longer raise; those parts are ignored.
 - Migrate packaging to Poetry (`poetry-core`) and update the OBS spec build
