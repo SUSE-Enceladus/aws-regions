@@ -13,6 +13,7 @@ Accepted
 ### 1. Packaging and build
 - Metadata lives in `pyproject.toml` (PEP 621). The build backend is `poetry-core`; development tools sit in a PEP 735 `[dependency-groups]` `dev` group.
 - The package keeps a flat layout (`aws_regions/`).
+- Runtime dependencies have lower bounds: `requests>=2.32.2` and `PyYAML>=6.0`. `requests` 2.31 and older fail the vcrpy cassette replay in the test suite (which the RPM `%check` runs), 2.32.0 and 2.32.1 are yanked for CVE-2024-35195, and 2.32.2 is the first release that passes. PyYAML 6.0 is the first release with a Python 3.11 wheel; the code only uses `yaml.safe_load`. There are no upper bounds.
 - The minimum supported Python is 3.11 (`requires-python`, mypy `python_version`, ruff `target-version` and the CI matrix agree). It was raised from 3.10 because every `filelock` release that fixes its published advisories requires 3.11, and a 3.10-compatible lockfile cannot move past the vulnerable 4.1.x line. `filelock` is a development-only transitive dependency (`pip-audit` → `cachecontrol`), but `pip-audit` must pass in CI.
 - The package is published to PyPI (wheel and sdist, trusted publishing) and to OBS as an RPM built from the sdist.
 - The OBS spec runs `%pytest` in `%check` and installs `CHANGES.md`. The sdist therefore includes `tests/`, `CHANGES.md` and `CONTRIBUTING.md` through `[tool.poetry] include` with `format = "sdist"`. The wheel stays minimal.
