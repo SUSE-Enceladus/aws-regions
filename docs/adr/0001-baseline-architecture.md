@@ -8,7 +8,7 @@ Accepted (Inferred Baseline)
 ## Context
 `aws-regions` is a lightweight Python library designed to supply up-to-date AWS region lists by retrieving upstream endpoint data directly from `botocore`'s GitHub repository. This avoids stale region data when downstream systems depend on packaged versions of `botocore` that update infrequently.
 
-The codebase targets Python `>=3.10` and is packaged with PEP 621 using Poetry.
+The codebase targets Python `>=3.11` (originally `>=3.10`; raised in [0002](0002-tooling-packaging-and-error-handling.md)) and is packaged with PEP 621 using Poetry.
 
 ## Current Architecture
 
