@@ -13,6 +13,7 @@ Accepted
 ### 1. Packaging and build
 - Metadata lives in `pyproject.toml` (PEP 621). The build backend is `poetry-core`; development tools sit in a PEP 735 `[dependency-groups]` `dev` group.
 - The package keeps a flat layout (`aws_regions/`).
+- Runtime dependencies have lower bounds: `requests>=2.32.2` and `PyYAML>=6.0`. `requests` 2.31 and older fail the vcrpy cassette replay in the test suite (which the RPM `%check` runs), 2.32.0 and 2.32.1 are yanked for CVE-2024-35195, and 2.32.2 is the first release that passes. PyYAML 6.0 is the first release with a Python 3.11 wheel; the code only uses `yaml.safe_load`. There are no upper bounds.
 - The minimum supported Python is 3.11 (`requires-python`, mypy `python_version`, ruff `target-version` and the CI matrix agree). It was raised from 3.10 because every `filelock` release that fixes its published advisories requires 3.11, and a 3.10-compatible lockfile cannot move past the vulnerable 4.1.x line. `filelock` is a development-only transitive dependency (`pip-audit` → `cachecontrol`), but `pip-audit` must pass in CI.
 - The package is published to PyPI (wheel and sdist, trusted publishing) and to OBS as an RPM built from the sdist.
 - The OBS spec runs `%pytest` in `%check` and installs `CHANGES.md`. The sdist therefore includes `tests/`, `CHANGES.md` and `CONTRIBUTING.md` through `[tool.poetry] include` with `format = "sdist"`. The wheel stays minimal.
@@ -34,9 +35,11 @@ Accepted
 - Rationale: callers can iterate over partitions, including ones that upstream has not published yet, without handling errors. This is a deliberate trade-off: a misspelled partition name fails silently. Raising `ValueError` was considered and rejected for now.
 
 ### 5. Tolerant configuration parsing
-- `Config.load_from_file()` returns an empty `Config()` when the YAML file is empty or its top level is not a mapping, and skips sections that are not mappings and keys that match no field.
+- `Config` holds a mapping of partition name to a frozen `PartitionConfig(regions, ignored_regions)`. It replaced eight per-partition fields, so a new partition needs no change to `Config`, and it removes the `dataclasses.fields()` / `callable(f.type)` lookup, which silently dropped all configuration under string annotations. Partition keys in the file may use dashes or underscores.
+- `Config.load_from_file()` returns an empty `Config()` when the YAML file is empty or its top level is not a mapping, and skips sections that are not mappings and top-level sections it does not know.
+- Region values must be a list of strings, otherwise `ConfigError` is raised. They are not coerced, because `list("abc")` used to turn a string into single characters.
 - A missing configuration file is handled by `get_config()`, which falls back to `Config()`.
-- A file that is not valid YAML is not handled: `yaml.YAMLError` propagates to the caller.
+- A file that is not valid YAML raises `aws_regions.config.ConfigError` (chained from the `yaml.YAMLError`, naming the file). Falling back to an empty `Config()` was rejected: a typo in the ignore list would silently stop filtering regions.
 
 ## Consequences
 - Contributors must run the verification commands in `docs/agents/python-stack.md` before finishing a change.
