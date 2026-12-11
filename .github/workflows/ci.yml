@@ -33,3 +33,33 @@ jobs:
     - name: Test with pytest
       run: |
         poetry run pytest --cov=aws_regions
+
+  security:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - name: Install Poetry
+      run: |
+        python -m pip install --upgrade pip
+        pip install poetry
+    - name: Install dependencies
+      run: |
+        poetry install
+    - name: Check the lock file is in sync with pyproject.toml
+      run: |
+        poetry check --lock
+    - name: Security lint with ruff
+      run: |
+        poetry run ruff check --select S aws_regions/
+    - name: Static security analysis with bandit
+      run: |
+        poetry run bandit -r aws_regions -ll
+    - name: Audit dependencies for known vulnerabilities
+      run: |
+        poetry run pip-audit
