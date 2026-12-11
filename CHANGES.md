@@ -11,6 +11,7 @@ Unreleased
 - Region values in a configuration file must be a list of strings, otherwise
   `ConfigError` is raised. Before, a plain string was split into characters
   and other types failed with `TypeError`.
+- Require `requests>=2.32.2` and `PyYAML>=6.0`.
 - `get_regions` returns the regions of a partition sorted and without
   duplicates, so the result no longer varies between runs.
   `get_all_regions` lists the partitions in a fixed order, each sorted.
