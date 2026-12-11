@@ -34,7 +34,7 @@
 
 ## Domain Docs Layout
 - **Glossary:** `GLOSSARY.md`
-- **ADRs:** `docs/adr/` (`docs/adr/0001-baseline-architecture.md`)
+- **ADRs:** `docs/adr/` (`docs/adr/0001-baseline-architecture.md`, `docs/adr/0002-tooling-packaging-and-error-handling.md`)
 
 ## Project-Specific Conventions
 - **Async Model:** Synchronous
