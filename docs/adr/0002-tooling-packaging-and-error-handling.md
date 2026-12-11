@@ -34,7 +34,9 @@ Accepted
 - Rationale: callers can iterate over partitions, including ones that upstream has not published yet, without handling errors. This is a deliberate trade-off: a misspelled partition name fails silently. Raising `ValueError` was considered and rejected for now.
 
 ### 5. Tolerant configuration parsing
-- `Config.load_from_file()` returns an empty `Config()` when the YAML file is empty or its top level is not a mapping, and skips sections that are not mappings and keys that match no field.
+- `Config` holds a mapping of partition name to a frozen `PartitionConfig(regions, ignored_regions)`. It replaced eight per-partition fields, so a new partition needs no change to `Config`, and it removes the `dataclasses.fields()` / `callable(f.type)` lookup, which silently dropped all configuration under string annotations. Partition keys in the file may use dashes or underscores.
+- `Config.load_from_file()` returns an empty `Config()` when the YAML file is empty or its top level is not a mapping, and skips sections that are not mappings and top-level sections it does not know.
+- Region values must be a list of strings, otherwise `ConfigError` is raised. They are not coerced, because `list("abc")` used to turn a string into single characters.
 - A missing configuration file is handled by `get_config()`, which falls back to `Config()`.
 - A file that is not valid YAML raises `aws_regions.config.ConfigError` (chained from the `yaml.YAMLError`, naming the file). Falling back to an empty `Config()` was rejected: a typo in the ignore list would silently stop filtering regions.
 

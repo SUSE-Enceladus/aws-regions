@@ -75,7 +75,13 @@ ignored_regions:
     - cn-northwest-1
 ```
 
-Unknown partitions return an empty list from `get_regions`.
+Each partition key may be written with dashes or underscores (`aws-cn` or
+`aws_cn`), and its value must be a list of region names. A configuration file
+that is not valid YAML, or that has a value that is not a list of strings,
+raises `aws_regions.config.ConfigError`.
+
+Unknown partitions return an empty list from `get_regions`. Regions are
+returned sorted and without duplicates.
 
 Issues/Enhancements
 ===================
