@@ -32,6 +32,11 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 packages = [{ include = "aws_regions" }]
+include = [
+    { path = "CHANGES.md", format = "sdist" },
+    { path = "CONTRIBUTING.md", format = "sdist" },
+    { path = "tests", format = "sdist" },
+]
 
 [dependency-groups]
 dev = [
