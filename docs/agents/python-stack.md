@@ -23,7 +23,7 @@
 - **Security scan (Bandit & Lint):** `poetry run ruff check --select S aws_regions/` and `poetry run bandit -r aws_regions -ll`
 - **Dependency audit:** `poetry run pip-audit`
 - **Required services / env for tests:** none (cassettes recorded with vcrpy)
-- **CI entry point:** `.github/workflows/ci.yml` runs `poetry run ruff check .`, `poetry run ruff format --check .`, `poetry run mypy`, and `poetry run pytest --cov=aws_regions`
+- **CI entry point:** `.github/workflows/ci.yml` has two jobs. `build` runs on Python 3.11, 3.12 and 3.13 and executes `poetry run ruff check .`, `poetry run ruff format --check .`, `poetry run mypy`, and `poetry run pytest --cov=aws_regions`. `security` runs once on Python 3.13 and executes `poetry check --lock`, `poetry run ruff check --select S aws_regions/`, `poetry run bandit -r aws_regions -ll`, and `poetry run pip-audit`
 
 ## Architecture & Frameworks
 - **Web Framework:** None (library)

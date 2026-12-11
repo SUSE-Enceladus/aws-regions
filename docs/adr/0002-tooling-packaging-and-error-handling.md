@@ -22,7 +22,7 @@ Accepted
 ### 2. Quality gates
 - Ruff lints (`E`, `F`, `I`) and formats. Mypy checks `aws_regions` and `tests` against Python 3.11 with `check_untyped_defs` and `warn_return_any`.
 - Test coverage must stay at 100% including branches (`branch = true`, `fail_under = 100`).
-- Bandit, `ruff --select S` and `pip-audit` are the security checks.
+- Bandit, `ruff --select S` and `pip-audit` are the security checks. In CI they run once on Python 3.13 in a `security` job separate from the 3.11 to 3.13 test matrix, so a newly published advisory fails that job without failing every test leg.
 - Tests never use the network. HTTP is replayed from vcrpy cassettes, and an autouse fixture clears the `get_endpoints` `lru_cache` around each test so results do not depend on test order.
 
 ### 3. Outbound HTTP
