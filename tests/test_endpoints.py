@@ -5,6 +5,13 @@ import vcr
 from aws_regions.endpoints import get_all_regions, get_endpoints, get_regions
 
 
+@pytest.fixture(autouse=True)
+def clear_endpoints_cache():
+    get_endpoints.cache_clear()
+    yield
+    get_endpoints.cache_clear()
+
+
 def scrub_headers():
     def before_record_response(response):
         new_headers = {
@@ -142,7 +149,6 @@ def test_get_endpoints_uses_timeout(monkeypatch):
         return MockResponse()
 
     monkeypatch.setattr(requests, "get", mock_get)
-    get_endpoints.cache_clear()
     get_endpoints()
     assert "timeout" in captured
     assert captured["timeout"] > 0
@@ -160,6 +166,5 @@ def test_get_endpoints_raises_for_status_when_http_error(monkeypatch):
         return MockResponse()
 
     monkeypatch.setattr(requests, "get", mock_get)
-    get_endpoints.cache_clear()
     with pytest.raises(requests.HTTPError, match="404 Client Error"):
         get_endpoints()
