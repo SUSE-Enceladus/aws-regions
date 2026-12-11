@@ -66,3 +66,10 @@ def test_load_from_yaml_with_invalid_section(tmp_path):
     config = Config.load_from_file(str(invalid_section_file))
     assert isinstance(config, Config)
     assert config.regions_aws == []
+
+
+def test_load_from_yaml_ignores_unknown_keys(tmp_path):
+    unknown_key_file = tmp_path / "unknown_key.config"
+    unknown_key_file.write_text("regions:\n  unknown-partition:\n    - item1\n")
+    config = Config.load_from_file(str(unknown_key_file))
+    assert config == Config()
