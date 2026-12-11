@@ -36,7 +36,7 @@ Accepted
 ### 5. Tolerant configuration parsing
 - `Config.load_from_file()` returns an empty `Config()` when the YAML file is empty or its top level is not a mapping, and skips sections that are not mappings and keys that match no field.
 - A missing configuration file is handled by `get_config()`, which falls back to `Config()`.
-- A file that is not valid YAML is not handled: `yaml.YAMLError` propagates to the caller.
+- A file that is not valid YAML raises `aws_regions.config.ConfigError` (chained from the `yaml.YAMLError`, naming the file). Falling back to an empty `Config()` was rejected: a typo in the ignore list would silently stop filtering regions.
 
 ## Consequences
 - Contributors must run the verification commands in `docs/agents/python-stack.md` before finishing a change.

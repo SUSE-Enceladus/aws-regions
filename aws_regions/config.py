@@ -4,6 +4,10 @@ from dataclasses import dataclass, field
 import yaml
 
 
+class ConfigError(Exception):
+    """The configuration file exists but cannot be used."""
+
+
 @dataclass
 class Config:
     regions_aws: list = field(default_factory=list)
@@ -18,7 +22,10 @@ class Config:
     @classmethod
     def load_from_file(cls, filename: str) -> "Config":
         with open(filename, "r") as fh:
-            yaml_data = yaml.safe_load(fh)
+            try:
+                yaml_data = yaml.safe_load(fh)
+            except yaml.YAMLError as exc:
+                raise ConfigError(f"{filename}: invalid YAML: {exc}") from exc
 
         if not isinstance(yaml_data, dict):
             return cls()
