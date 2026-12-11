@@ -4,10 +4,10 @@
 
 ## Toolchain & Commands
 - **Package Manager:** Poetry
-- **Python Version:** `>=3.10`
+- **Python Version:** `>=3.11`
 - **Source Layout:** Flat layout (`aws_regions/`)
 - **Test Directory:** `tests/`
-- **Python floor / dev version:** floor 3.10 (`requires-python`), dev 3.13 (local environment)
+- **Python floor / dev version:** floor 3.11 (`requires-python`), dev 3.13 (local environment)
 - **Workspace:** single project
 - **Build backend:** `poetry-core` (PEP 621 metadata, PEP 735 `[dependency-groups]` for dev tools)
 - **Packaging targets:** PyPI (wheel + sdist) and OBS/RPM (`python-aws-regions.spec`, builds from the sdist and runs the tests in `%check`)
@@ -39,9 +39,9 @@
 ## Project-Specific Conventions
 - **Async Model:** Synchronous
 - **Type Strictness:** Statically typed with Mypy (`check_untyped_defs = true`, `warn_return_any = true`); full return type annotations enforced on public interfaces
-- **Python Floor Syntax Availability (Python 3.10):**
-  - **Allowed:** `X | Y` union syntax, `match` statements.
-  - **Not available:** `ExceptionGroup` / `TaskGroup` / `tomllib` (requires Python 3.11+), `type` statement aliases and `typing.override` (requires Python 3.12+).
+- **Python Floor Syntax Availability (Python 3.11):**
+  - **Allowed:** `X | Y` union syntax, `match` statements, `ExceptionGroup` / `TaskGroup` / `tomllib`, `typing.Self`.
+  - **Not available:** `type` statement aliases and `typing.override` (requires Python 3.12+).
   - Use `from __future__ import annotations` and `typing_extensions` where older syntax constraints apply.
 - **Key Guardrails:**
   - Never bypass linter errors with `# noqa` without an inline reason.

@@ -1,6 +1,7 @@
 Unreleased
 ==========
 
+- Drop support for Python 3.10. The minimum supported version is now 3.11.
 - `get_endpoints` now uses a 30 second timeout and raises
   `requests.HTTPError` for HTTP error responses instead of failing later
   while parsing the body.

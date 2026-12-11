@@ -13,13 +13,14 @@ Accepted
 ### 1. Packaging and build
 - Metadata lives in `pyproject.toml` (PEP 621). The build backend is `poetry-core`; development tools sit in a PEP 735 `[dependency-groups]` `dev` group.
 - The package keeps a flat layout (`aws_regions/`).
+- The minimum supported Python is 3.11 (`requires-python`, mypy `python_version`, ruff `target-version` and the CI matrix agree). It was raised from 3.10 because every `filelock` release that fixes its published advisories requires 3.11, and a 3.10-compatible lockfile cannot move past the vulnerable 4.1.x line. `filelock` is a development-only transitive dependency (`pip-audit` → `cachecontrol`), but `pip-audit` must pass in CI.
 - The package is published to PyPI (wheel and sdist, trusted publishing) and to OBS as an RPM built from the sdist.
 - The OBS spec runs `%pytest` in `%check` and installs `CHANGES.md`. The sdist therefore includes `tests/`, `CHANGES.md` and `CONTRIBUTING.md` through `[tool.poetry] include` with `format = "sdist"`. The wheel stays minimal.
 - `python-aws-regions.spec` must declare the same build requirements as `[build-system]` (`poetry-core >= 2.0.0`).
 - The version is changed only with `bumpversion` (`.bumpversion.cfg`), which updates `pyproject.toml`, `aws_regions/__init__.py` and the spec.
 
 ### 2. Quality gates
-- Ruff lints (`E`, `F`, `I`) and formats. Mypy checks `aws_regions` and `tests` against Python 3.10 with `check_untyped_defs` and `warn_return_any`.
+- Ruff lints (`E`, `F`, `I`) and formats. Mypy checks `aws_regions` and `tests` against Python 3.11 with `check_untyped_defs` and `warn_return_any`.
 - Test coverage must stay at 100% including branches (`branch = true`, `fail_under = 100`).
 - Bandit, `ruff --select S` and `pip-audit` are the security checks.
 - Tests never use the network. HTTP is replayed from vcrpy cassettes, and an autouse fixture clears the `get_endpoints` `lru_cache` around each test so results do not depend on test order.
