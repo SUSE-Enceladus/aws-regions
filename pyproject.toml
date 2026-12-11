@@ -72,5 +72,8 @@ select = ["E", "F", "I"]
 norecursedirs = ["data"]
 testpaths = ["tests"]
 
+[tool.coverage.run]
+branch = true
+
 [tool.coverage.report]
 fail_under = 100
