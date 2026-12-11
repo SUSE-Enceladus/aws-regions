@@ -2,6 +2,15 @@ Unreleased
 ==========
 
 - Drop support for Python 3.10. The minimum supported version is now 3.11.
+- **Breaking:** `Config` no longer has one attribute per partition
+  (`regions_aws`, `ignored_regions_aws_cn`, ...). It holds a `partitions`
+  mapping of partition name to `PartitionConfig(regions, ignored_regions)`.
+  `Config.get_custom_regions()` and `get_custom_ignored_regions()` are
+  unchanged. Configuration files are read the same way, and partition keys
+  may be written with dashes or underscores (`aws-cn` or `aws_cn`).
+- Region values in a configuration file must be a list of strings, otherwise
+  `ConfigError` is raised. Before, a plain string was split into characters
+  and other types failed with `TypeError`.
 - `get_regions` returns the regions of a partition sorted and without
   duplicates, so the result no longer varies between runs.
   `get_all_regions` lists the partitions in a fixed order, each sorted.
