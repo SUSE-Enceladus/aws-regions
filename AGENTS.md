@@ -10,6 +10,7 @@ Always consult [`docs/agents/python-stack.md`](docs/agents/python-stack.md) for 
 - Type check: `poetry run mypy`
 - Security scan: `poetry run ruff check --select S aws_regions/` and `poetry run bandit -r aws_regions -ll`
 - Dependency audit: `poetry run pip-audit`
+- CI (`.github/workflows/ci.yml`) runs the tests, lint and type check on Python 3.11 to 3.13, and the security scan and audit in a separate `security` job. Keep it in step with the commands above.
 
 ## Architecture & Domain Knowledge
 - Review [`GLOSSARY.md`](GLOSSARY.md) for domain entity definitions before naming variables or designing features.
