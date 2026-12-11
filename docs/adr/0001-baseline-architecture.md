@@ -8,7 +8,7 @@ Accepted (Inferred Baseline)
 ## Context
 `aws-regions` is a lightweight Python library designed to supply up-to-date AWS region lists by retrieving upstream endpoint data directly from `botocore`'s GitHub repository. This avoids stale region data when downstream systems depend on packaged versions of `botocore` that update infrequently.
 
-The codebase targets Python `>=3.10` and is packaged with PEP 621 using Poetry.
+The codebase targets Python `>=3.11` (originally `>=3.10`; raised in [0002](0002-tooling-packaging-and-error-handling.md)) and is packaged with PEP 621 using Poetry.
 
 ## Current Architecture
 
@@ -29,8 +29,5 @@ The codebase targets Python `>=3.10` and is packaged with PEP 621 using Poetry.
 - **`tests/test_endpoints.py`**: Uses `vcrpy` to record and replay HTTP interactions deterministically against `tests/cassettes/get_all_regions.yml`, scrubbing sensitive headers.
 - **`tests/test_config.py`**: Tests configuration loading and fallback defaults against fixture files in `tests/data/test.config`.
 
-## Hardening & Resolved Debt
-- **Outbound HTTP Protection**: `requests.get()` in `get_endpoints()` specifies `timeout=30` to prevent hanging connections and calls `response.raise_for_status()` to surface HTTP errors prior to JSON deserialization.
-- **Partition Lookup Safety**: `get_regions()` handles non-existent partitions gracefully (`if not partition_data: return []`), and `Config` custom region lookups provide empty list fallbacks.
-- **Type Annotations**: Core functions in `endpoints.py` and `config.py` carry full parameter and return type annotations verified by Mypy under Python 3.10.
-- **Defensive YAML Deserialization**: `Config.load_from_file()` validates `isinstance(yaml_data, dict)` and falls back to an empty `Config()` on empty or non-mapping files.
+## Later Decisions
+Changes made after this baseline was inferred, including the hardening of HTTP, partition lookup and YAML parsing, are recorded in [0002](0002-tooling-packaging-and-error-handling.md).

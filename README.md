@@ -15,6 +15,7 @@ Requirements
 ============
 
 - requests
+- PyYAML
 
 Installation
 ============
@@ -41,14 +42,40 @@ regions = get_regions()
 cn_region = get_regions(partition="aws-cn")
 ```
 
-The second function will return a list of all regions from all three
+The second function will return a list of all regions from all four
 partitions:
 
 ```python
 from aws_regions.endpoints import get_all_regions
 
-all_regions = get_all_regions()  # From aws, aws-cn and aws-us-gov
+all_regions = get_all_regions()  # From aws, aws-cn, aws-us-gov and aws-eusc
 ```
+
+Configuration
+=============
+
+Regions can be added to or removed from the results with an optional YAML
+configuration file. By default it is read from `~/.config/aws_regions.config`.
+A different path can be passed with the `config_file` argument of
+`get_regions` and `get_all_regions`. If the file does not exist it is ignored.
+
+The `regions` section adds regions and the `ignored_regions` section removes
+them. Each section is keyed by partition name, with dashes replaced by
+underscores for `aws-cn`, `aws-us-gov` and `aws-eusc`:
+
+```yaml
+regions:
+  aws:
+    - zu-west-1
+ignored_regions:
+  aws:
+    - me-central-1
+    - me-south-1
+  aws_cn:
+    - cn-northwest-1
+```
+
+Unknown partitions return an empty list from `get_regions`.
 
 Issues/Enhancements
 ===================
@@ -60,7 +87,7 @@ Contributing
 ============
 
 Contributions to **aws-regions** are welcome and encouraged. See
-[CONTRIBUTING](https://github.com/SUSE-Enceladus/aws-regions/blob/master/CONTRIBUTING.md)
+[CONTRIBUTING](https://github.com/SUSE-Enceladus/aws-regions/blob/main/CONTRIBUTING.md)
 for info on getting started.
 
 License
@@ -69,5 +96,5 @@ License
 Copyright (c) 2021 SUSE LLC.
 
 Distributed under the terms of MIT license, see
-[LICENSE](https://github.com/SUSE-Enceladus/aws-regions/blob/master/LICENSE)
+[LICENSE](https://github.com/SUSE-Enceladus/aws-regions/blob/main/LICENSE)
 for details.

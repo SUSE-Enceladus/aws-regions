@@ -4,22 +4,26 @@
 
 ## Toolchain & Commands
 - **Package Manager:** Poetry
-- **Python Version:** `>=3.10`
+- **Python Version:** `>=3.11`
 - **Source Layout:** Flat layout (`aws_regions/`)
 - **Test Directory:** `tests/`
-- **Python floor / dev version:** floor 3.10 (`requires-python`), dev 3.13 (local environment)
+- **Python floor / dev version:** floor 3.11 (`requires-python`), dev 3.13 (local environment)
 - **Workspace:** single project
+- **Build backend:** `poetry-core` (PEP 621 metadata, PEP 735 `[dependency-groups]` for dev tools)
+- **Packaging targets:** PyPI (wheel + sdist) and OBS/RPM (`python-aws-regions.spec`, builds from the sdist and runs the tests in `%check`)
+- **Version bumps:** `poetry run bumpversion major|minor|patch` updates `pyproject.toml`, `aws_regions/__init__.py` and the spec (`.bumpversion.cfg`)
 
 ### Standard Verification Commands
 - **Run full test suite:** `poetry run pytest --cov=aws_regions`
 - **Run single test file:** `poetry run pytest tests/test_config.py`
+- **Coverage:** line and branch (`[tool.coverage.run] branch = true`), `fail_under = 100`
 - **Lint:** `poetry run ruff check .`
 - **Format check:** `poetry run ruff format --check .`
 - **Typecheck:** `poetry run mypy`
 - **Security scan (Bandit & Lint):** `poetry run ruff check --select S aws_regions/` and `poetry run bandit -r aws_regions -ll`
 - **Dependency audit:** `poetry run pip-audit`
 - **Required services / env for tests:** none (cassettes recorded with vcrpy)
-- **CI entry point:** `.github/workflows/ci.yml` runs `poetry run ruff check .`, `poetry run ruff format --check .`, `poetry run mypy`, and `poetry run pytest --cov=aws_regions`
+- **CI entry point:** `.github/workflows/ci.yml` has two jobs. `build` runs on Python 3.11, 3.12 and 3.13 and executes `poetry run ruff check .`, `poetry run ruff format --check .`, `poetry run mypy`, and `poetry run pytest --cov=aws_regions`. `security` runs once on Python 3.13 and executes `poetry check --lock`, `poetry run ruff check --select S aws_regions/`, `poetry run bandit -r aws_regions -ll`, and `poetry run pip-audit`
 
 ## Architecture & Frameworks
 - **Web Framework:** None (library)
@@ -30,15 +34,17 @@
 
 ## Domain Docs Layout
 - **Glossary:** `GLOSSARY.md`
-- **ADRs:** `docs/adr/` (`docs/adr/0001-baseline-architecture.md`)
+- **ADRs:** `docs/adr/` (`docs/adr/0001-baseline-architecture.md`, `docs/adr/0002-tooling-packaging-and-error-handling.md`)
 
 ## Project-Specific Conventions
 - **Async Model:** Synchronous
 - **Type Strictness:** Statically typed with Mypy (`check_untyped_defs = true`, `warn_return_any = true`); full return type annotations enforced on public interfaces
-- **Python Floor Syntax Availability (Python 3.10):**
-  - **Allowed:** `X | Y` union syntax, `match` statements.
-  - **Not available:** `ExceptionGroup` / `TaskGroup` / `tomllib` (requires Python 3.11+), `type` statement aliases and `typing.override` (requires Python 3.12+).
+- **Python Floor Syntax Availability (Python 3.11):**
+  - **Allowed:** `X | Y` union syntax, `match` statements, `ExceptionGroup` / `TaskGroup` / `tomllib`, `typing.Self`.
+  - **Not available:** `type` statement aliases and `typing.override` (requires Python 3.12+).
   - Use `from __future__ import annotations` and `typing_extensions` where older syntax constraints apply.
 - **Key Guardrails:**
   - Never bypass linter errors with `# noqa` without an inline reason.
-  - Keep test coverage at 100% (enforced by `[tool.coverage.report] fail_under = 100`).
+  - Keep test coverage at 100%, including branches (enforced by `[tool.coverage.report] fail_under = 100` with `branch = true`).
+  - Tests must be order-independent: an autouse fixture clears the `get_endpoints` `lru_cache` around every test.
+  - The sdist must keep shipping `tests/`, `CHANGES.md` and `CONTRIBUTING.md` (`[tool.poetry] include`), because the RPM build runs the tests.

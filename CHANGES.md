@@ -1,3 +1,18 @@
+Unreleased
+==========
+
+- Drop support for Python 3.10. The minimum supported version is now 3.11.
+- `get_endpoints` now uses a 30 second timeout and raises
+  `requests.HTTPError` for HTTP error responses instead of failing later
+  while parsing the body.
+- `get_regions` returns an empty list for a partition that is not in the
+  endpoints data instead of raising `TypeError`.
+- Configuration files that are empty, are not a mapping, or contain
+  sections that are not mappings no longer raise; those parts are ignored.
+- Migrate packaging to Poetry (`poetry-core`) and update the OBS spec build
+  requirements accordingly. The sdist again includes the tests, `CHANGES.md`
+  and `CONTRIBUTING.md`.
+
 v0.6.0
 ======
 
