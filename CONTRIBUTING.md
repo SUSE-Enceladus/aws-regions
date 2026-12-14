@@ -1,40 +1,67 @@
 Installation
 ============
 
+The project is managed with [Poetry](https://python-poetry.org/).
+
 ```shell
 $ git clone https://github.com/SUSE-Enceladus/aws-regions.git
-$ cd aws_regions
+$ cd aws-regions
 
-# Activate virtual Environment then install
-# aws-regions and dev dependences in editable mode
-$ pip install -e .[dev]
+# Create a virtual environment and install aws-regions plus the dev
+# dependency group (pytest, ruff, mypy, bandit, ...) in editable mode
+$ poetry install
 ```
 
-aws-regions is now installed in the active virtual environment in development
-mode.
-
-Dev Requirements
-================
-
-- bumpversion
-
-Testing Requirements
-====================
-
-- coverage
-- flake8
-- pytest
-- pytest-cov
-- vcrpy
+Run every command below through `poetry run` (or inside `poetry shell`).
 
 Contribution Checklist
 ======================
 
 - All patches must be signed. [Signing Commits](#signing-commits)
-- All contributed code must conform to flake8. [Code Style](#code-style)
+- All contributed code must pass ruff and mypy. [Code Style](#code-style)
 - All new code contributions must be accompanied by a test.
-    - Tests must pass and coverage remain above 90%. [Unit & Integration Tests](#unit-&-integration-tests)
+    - Tests must pass and line and branch coverage must stay at 100%.
+      [Unit & Integration Tests](#unit-&-integration-tests)
 - Follow Semantic Versioning. [Versions & Releases](#versions-&-releases)
+
+Unit & Integration Tests
+========================
+
+All tests must pass and coverage must remain at 100%. Branch coverage is
+enabled, so every `if` outcome needs a test. This is enforced by
+`fail_under = 100` in `pyproject.toml`.
+
+```shell
+$ poetry run pytest --cov=aws_regions
+```
+
+HTTP traffic is replayed from vcrpy cassettes in `tests/cassettes/`, so the
+tests need no network access.
+
+Code Style
+==========
+
+Linting, formatting and import sorting use [ruff](https://docs.astral.sh/ruff/);
+static typing uses [mypy](https://mypy-lang.org/). Both are configured in
+`pyproject.toml`.
+
+```shell
+$ poetry run ruff check .
+$ poetry run ruff format --check .   # drop --check to apply formatting
+$ poetry run mypy
+```
+
+Avoid `# noqa` and `# type: ignore`. When one is unavoidable, add an inline
+comment that explains why.
+
+Security Checks
+===============
+
+```shell
+$ poetry run ruff check --select S aws_regions/
+$ poetry run bandit -r aws_regions -ll
+$ poetry run pip-audit
+```
 
 Versions & Releases
 ===================
@@ -43,43 +70,20 @@ Versions & Releases
 details.
 
 [bumpversion](https://pypi.python.org/pypi/bumpversion/) is used for
-release version management, and is configured in `setup.cfg`:
+release version management, and is configured in `.bumpversion.cfg`. It
+updates the version in `pyproject.toml`, `aws_regions/__init__.py` and
+`python-aws-regions.spec`:
 
 ```shell
-$ bumpversion major|minor|patch
-$ git push
+$ poetry run bumpversion major|minor|patch
+$ git push --follow-tags
 ```
 
-Bumpversion will create a commit with version updated in all locations.
-The annotated tag is created separately.
+Bumpversion creates a commit with the version updated in all locations and
+the annotated tag `v{version}`. Pushing a `v*` tag publishes the package to
+PyPI and triggers the OBS build.
 
-```shell
-$ git tag -a v{version}
-# git tag -a v0.0.1
-
-# Create a message with the changes since last release and push tags.
-$ git push --tags
-```
-
-Unit & Integration Tests
-========================
-
-All tests should pass and test coverage should remain above 90%.
-
-The tests and coverage can be run directly via pytest.
-
-```shell
-$ pytest --cov=aws_regions
-```
-
-Code Style
-==========
-
-Source should pass flake8 and pep8 standards.
-
-```shell
-$ flake8 aws_regions tests
-```
+Update `CHANGES.md` before bumping the version.
 
 Signing Commits
 ===============
