@@ -9,7 +9,7 @@
 - **Test Directory:** `tests/`
 - **Python floor / dev version:** floor 3.11 (`requires-python`), dev 3.13 (local environment)
 - **Workspace:** single project
-- **Build backend:** `poetry-core` (PEP 621 metadata, PEP 735 `[dependency-groups]` for dev tools)
+- **Build backend:** `poetry-core` (metadata in `[tool.poetry]` and dev tools in `[tool.poetry.group.dev.dependencies]`, so that poetry-core 1.8.1 on OBS can build it; see ADR 0003)
 - **Packaging targets:** PyPI (wheel + sdist) and OBS/RPM (`python-aws-regions.spec`, builds from the sdist and runs the tests in `%check`)
 - **Version bumps:** `poetry run bumpversion major|minor|patch` updates `pyproject.toml`, `aws_regions/__init__.py` and the spec (`.bumpversion.cfg`)
 
@@ -34,7 +34,7 @@
 
 ## Domain Docs Layout
 - **Glossary:** `GLOSSARY.md`
-- **ADRs:** `docs/adr/` (`docs/adr/0001-baseline-architecture.md`, `docs/adr/0002-tooling-packaging-and-error-handling.md`)
+- **ADRs:** `docs/adr/` (`docs/adr/0001-baseline-architecture.md`, `docs/adr/0002-tooling-packaging-and-error-handling.md`, `docs/adr/0003-poetry-core-1x-compatible-metadata.md`)
 
 ## Project-Specific Conventions
 - **Async Model:** Synchronous

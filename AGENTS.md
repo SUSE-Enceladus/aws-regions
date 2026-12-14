@@ -24,7 +24,7 @@ Always consult [`docs/agents/python-stack.md`](docs/agents/python-stack.md) for 
 
 ## Release & Packaging Gotchas
 - **Version lives in three files:** `pyproject.toml`, `aws_regions/__init__.py` and `python-aws-regions.spec`. Change it only with `poetry run bumpversion major|minor|patch` (configured in `.bumpversion.cfg`), never by hand.
-- **Build backend is `poetry-core`:** the OBS/RPM spec (`python-aws-regions.spec`) must keep its `BuildRequires` in sync with `[build-system]` in `pyproject.toml`.
+- **Build backend is `poetry-core`:** the OBS/RPM spec (`python-aws-regions.spec`) must keep its `BuildRequires` in sync with `[build-system]` in `pyproject.toml`. OBS builds with poetry-core 1.8.1, so keep the metadata in `[tool.poetry]` (no `[project]` table or `[dependency-groups]`, see ADR 0003) and verify packaging changes with `python -m build --no-isolation` in a venv with `poetry-core==1.8.1`.
 - **The sdist must contain `tests/`, `CHANGES.md` and `CONTRIBUTING.md`:** the spec runs `%pytest` in `%check` and installs `CHANGES.md`. These are listed in `[tool.poetry] include` (sdist only). After changing packaging, run `poetry build` and inspect the tarball.
 - **Update `CHANGES.md`** for any user-visible behavior change.
 - **Commits must be signed** (see `CONTRIBUTING.md`).

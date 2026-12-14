@@ -1,13 +1,11 @@
-[project]
+[tool.poetry]
 name = "aws-regions"
 version = "0.7.1"
 description = "Provides functions to get up-to-date AWS regions lists."
 readme = "README.md"
-requires-python = ">=3.11"
 license = "MIT"
-authors = [
-    { name = "SUSE", email = "public-cloud-dev@susecloud.net" }
-]
+authors = ["SUSE <public-cloud-dev@susecloud.net>"]
+homepage = "https://github.com/SUSE-Enceladus/aws-regions"
 classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
@@ -18,19 +16,6 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
 ]
-dependencies = [
-    "requests>=2.32.2",
-    "PyYAML>=6.0",
-]
-
-[project.urls]
-Homepage = "https://github.com/SUSE-Enceladus/aws-regions"
-
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
-
-[tool.poetry]
 packages = [{ include = "aws_regions" }]
 include = [
     { path = "CHANGES.md", format = "sdist" },
@@ -38,20 +23,27 @@ include = [
     { path = "tests", format = "sdist" },
 ]
 
-[dependency-groups]
-dev = [
-    "bandit",
-    "bumpversion",
-    "coverage",
-    "mypy",
-    "pip-audit",
-    "pytest",
-    "pytest-cov",
-    "ruff",
-    "types-PyYAML",
-    "types-requests",
-    "vcrpy",
-]
+[tool.poetry.dependencies]
+python = ">=3.11"
+requests = ">=2.32.2"
+PyYAML = ">=6.0"
+
+[tool.poetry.group.dev.dependencies]
+bandit = "*"
+bumpversion = "*"
+coverage = "*"
+mypy = "*"
+pip-audit = "*"
+pytest = "*"
+pytest-cov = "*"
+ruff = "*"
+types-PyYAML = "*"
+types-requests = "*"
+vcrpy = "*"
+
+[build-system]
+requires = ["poetry-core>=1.8.1"]
+build-backend = "poetry.core.masonry.api"
 
 [tool.mypy]
 python_version = "3.11"

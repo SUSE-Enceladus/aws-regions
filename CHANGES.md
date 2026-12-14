@@ -1,3 +1,11 @@
+v0.7.2
+======
+
+- Move the packaging metadata back to `[tool.poetry]` and the dev tools to
+  `[tool.poetry.group.dev.dependencies]`, and require `poetry-core>=1.8.1`,
+  so the package builds with the poetry-core 1.8.1 used on OBS. The
+  `[project]` table needed poetry-core 2.
+
 v0.7.1
 ======
 

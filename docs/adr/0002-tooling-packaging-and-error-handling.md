@@ -3,7 +3,7 @@
 Date: 2026-12-11
 
 ## Status
-Accepted
+Accepted. The metadata layout and the `poetry-core` requirement in section 1 were amended by [0003](0003-poetry-core-1x-compatible-metadata.md).
 
 ## Context
 [0001](0001-baseline-architecture.md) describes the library as found. Since then the repository moved from `setup.py` to Poetry, gained static analysis and security tooling, and had several failure modes hardened. These decisions were made in separate commits and are collected here so that agents and contributors do not undo them.
