@@ -1,3 +1,8 @@
+v0.7.1
+======
+
+- Drop poetry-core version pin in spec file
+
 v0.7.0
 ======
 

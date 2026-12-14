@@ -32,7 +32,7 @@ URL:            https://github.com/SUSE-Enceladus/aws-regions
 Source:         https://files.pythonhosted.org/packages/source/a/aws-regions/aws-regions-%{version}.tar.gz
 BuildRequires:  python-rpm-macros
 BuildRequires:  %{pythons}-pip
-BuildRequires:  %{pythons}-poetry-core >= 2.0.0
+BuildRequires:  %{pythons}-poetry-core
 BuildRequires:  %{pythons}-requests
 BuildRequires:  %{pythons}-vcrpy
 BuildRequires:  %{pythons}-pytest
