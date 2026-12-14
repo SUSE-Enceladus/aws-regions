@@ -60,13 +60,16 @@ A different path can be passed with the `config_file` argument of
 `get_regions` and `get_all_regions`. If the file does not exist it is ignored.
 
 The `regions` section adds regions and the `ignored_regions` section removes
-them. Each section is keyed by partition name, with dashes replaced by
-underscores for `aws-cn`, `aws-us-gov` and `aws-eusc`:
+them. Each section is keyed by partition name (`aws`, `aws-cn`, `aws-us-gov`
+or `aws-eusc`). Dashes in a partition name may be written as underscores, so
+`aws-cn` and `aws_cn` are equivalent:
 
 ```yaml
 regions:
   aws:
     - zu-west-1
+  aws-us-gov:
+    - us-gov-custom-1
 ignored_regions:
   aws:
     - me-central-1
@@ -75,8 +78,7 @@ ignored_regions:
     - cn-northwest-1
 ```
 
-Each partition key may be written with dashes or underscores (`aws-cn` or
-`aws_cn`), and its value must be a list of region names. A configuration file
+Each partition value must be a list of region names. A configuration file
 that is not valid YAML, or that has a value that is not a list of strings,
 raises `aws_regions.config.ConfigError`.
 

@@ -1,5 +1,5 @@
-Unreleased
-==========
+v0.7.0
+======
 
 - Drop support for Python 3.10. The minimum supported version is now 3.11.
 - **Breaking:** `Config` no longer has one attribute per partition
