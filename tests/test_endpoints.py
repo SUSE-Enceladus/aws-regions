@@ -1,6 +1,8 @@
+import pytest
+import requests
 import vcr
 
-from aws_regions.endpoints import get_all_regions, get_regions
+from aws_regions.endpoints import get_all_regions, get_endpoints, get_regions
 
 
 def scrub_headers():
@@ -122,3 +124,42 @@ def test_get_all_regions_no_config():
 )
 def test_get_regions_invalid_partition():
     assert get_regions(partition="invalid") == []
+
+
+def test_get_endpoints_uses_timeout(monkeypatch):
+    captured = {}
+
+    def mock_get(url, **kwargs):
+        captured.update(kwargs)
+
+        class MockResponse:
+            def raise_for_status(self):
+                pass
+
+            def json(self):
+                return {"partitions": []}
+
+        return MockResponse()
+
+    monkeypatch.setattr(requests, "get", mock_get)
+    get_endpoints.cache_clear()
+    get_endpoints()
+    assert "timeout" in captured
+    assert captured["timeout"] > 0
+
+
+def test_get_endpoints_raises_for_status_when_http_error(monkeypatch):
+    def mock_get(url, **kwargs):
+        class MockResponse:
+            def raise_for_status(self):
+                raise requests.HTTPError("404 Client Error")
+
+            def json(self):
+                return {}
+
+        return MockResponse()
+
+    monkeypatch.setattr(requests, "get", mock_get)
+    get_endpoints.cache_clear()
+    with pytest.raises(requests.HTTPError, match="404 Client Error"):
+        get_endpoints()
