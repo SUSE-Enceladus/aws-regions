@@ -1,0 +1,74 @@
+[project]
+name = "aws-regions"
+version = "0.6.0"
+description = "Provides functions to get up-to-date AWS regions lists."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+    { name = "SUSE", email = "public-cloud-dev@susecloud.net" }
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "requests",
+    "PyYAML",
+]
+
+[project.urls]
+Homepage = "https://github.com/SUSE-Enceladus/aws-regions"
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+packages = [{ include = "aws_regions" }]
+
+[dependency-groups]
+dev = [
+    "bumpversion",
+    "coverage",
+    "mypy",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "types-PyYAML",
+    "types-requests",
+    "vcrpy",
+]
+
+[tool.mypy]
+python_version = "3.10"
+check_untyped_defs = true
+warn_return_any = true
+warn_unused_configs = true
+files = ["aws_regions", "tests"]
+
+[[tool.mypy.overrides]]
+module = "vcr"
+ignore_missing_imports = true
+
+[tool.ruff]
+target-version = "py310"
+exclude = [
+    "data",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.pytest.ini_options]
+norecursedirs = ["data"]
+testpaths = ["tests"]
+
+[tool.coverage.report]
+fail_under = 100

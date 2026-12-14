@@ -19,5 +19,5 @@
 # SOFTWARE.
 
 __author__ = """SUSE"""
-__email__ = 'public-cloud-dev@susecloud.net'
-__version__ = '0.6.0'
+__email__ = "public-cloud-dev@susecloud.net"
+__version__ = "0.6.0"

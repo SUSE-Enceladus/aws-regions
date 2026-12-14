@@ -38,7 +38,7 @@ from aws_regions.endpoints import get_regions
 regions = get_regions()
 
 # "aws-cn" partition
-cn_region = get_regions(partition='aws-cn')
+cn_region = get_regions(partition="aws-cn")
 ```
 
 The second function will return a list of all regions from all three

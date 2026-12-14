@@ -19,20 +19,21 @@
 # SOFTWARE.
 
 import os
+from functools import lru_cache
+
 import requests
 
 from aws_regions.config import Config
-from functools import lru_cache
 
 endpoints_url = (
-    'https://raw.githubusercontent.com/boto/botocore/'
-    'develop/botocore/data/endpoints.json'
+    "https://raw.githubusercontent.com/boto/botocore/"
+    "develop/botocore/data/endpoints.json"
 )
-partition_names = ('aws', 'aws-cn', 'aws-us-gov', 'aws-eusc')
-default_config_file = '~/.config/aws_regions.config'
+partition_names = ("aws", "aws-cn", "aws-us-gov", "aws-eusc")
+default_config_file = "~/.config/aws_regions.config"
 
 
-def get_config(config_file: str = ''):
+def get_config(config_file: str = ""):
     config_file = os.path.expanduser(config_file or default_config_file)
 
     try:
@@ -51,29 +52,24 @@ def get_endpoints():
 def get_partition_data(partition: str):
     endpoints = get_endpoints()
 
-    for partition_data in endpoints['partitions']:
-        if partition_data['partition'] == partition:
+    for partition_data in endpoints["partitions"]:
+        if partition_data["partition"] == partition:
             return partition_data
 
 
-def get_regions(partition: str = 'aws', config_file: str = ''):
+def get_regions(partition: str = "aws", config_file: str = ""):
     partition_data = get_partition_data(partition)
     config = get_config(config_file)
     additional_regions = config.get_custom_regions(partition)
-    all_regions = list(
-        set(
-            list(partition_data['regions'].keys()) + additional_regions
-        )
-    )
+    all_regions = list(set(list(partition_data["regions"].keys()) + additional_regions))
     return list(
         filter(
-            lambda r: r not in config.get_custom_ignored_regions(partition),
-            all_regions
+            lambda r: r not in config.get_custom_ignored_regions(partition), all_regions
         )
     )
 
 
-def get_all_regions(config_file: str = ''):
+def get_all_regions(config_file: str = ""):
     regions = []
 
     for name in partition_names:
