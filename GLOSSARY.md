@@ -10,7 +10,6 @@ A distinct physical and geographical location in the world where AWS clusters da
 
 ## Endpoints Document _(unconfirmed)_
 The machine-readable JSON data file published upstream by the `botocore` project containing the canonical map of partitions, regions, and service endpoints.
-- **Avoid:** `endpoints_url` (implementation detail)
 
 ## Custom Region _(unconfirmed)_
 A user-specified region identifier appended locally to a partition's region list via configuration, allowing consumers to register regions before they appear in upstream endpoints data or for private emulation.

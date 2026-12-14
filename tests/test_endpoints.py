@@ -1,6 +1,6 @@
 import vcr
 
-from aws_regions.endpoints import get_all_regions
+from aws_regions.endpoints import get_all_regions, get_regions
 
 
 def scrub_headers():
@@ -115,3 +115,10 @@ def test_get_all_regions_no_config():
     regions = get_all_regions(config_file="tests/data/no.config")
     regions.sort()
     assert regions == expected_regions
+
+
+@vcr.use_cassette(
+    "tests/cassettes/get_all_regions.yml", before_record_response=scrub_headers()
+)
+def test_get_regions_invalid_partition():
+    assert get_regions(partition="invalid") == []

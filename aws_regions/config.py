@@ -16,7 +16,7 @@ class Config:
     ignored_regions_aws_eusc: list = field(default_factory=list)
 
     @classmethod
-    def load_from_file(cls, filename):
+    def load_from_file(cls, filename: str) -> "Config":
         with open(filename, "r") as fh:
             yaml_data = yaml.safe_load(fh)
 
@@ -35,8 +35,12 @@ class Config:
 
         return cls(**attrs)
 
-    def get_custom_regions(self, partition):
-        return getattr(self, f"regions_{partition.replace('-', '_')}")
+    def get_custom_regions(self, partition: str) -> list[str]:
+        regions: list[str] = getattr(self, f"regions_{partition.replace('-', '_')}")
+        return regions
 
-    def get_custom_ignored_regions(self, partition):
-        return getattr(self, f"ignored_regions_{partition.replace('-', '_')}")
+    def get_custom_ignored_regions(self, partition: str) -> list[str]:
+        regions: list[str] = getattr(
+            self, f"ignored_regions_{partition.replace('-', '_')}"
+        )
+        return regions
