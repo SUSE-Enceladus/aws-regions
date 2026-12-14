@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "aws-regions"
-version = "0.7.1"
+version = "0.7.2"
 description = "Provides functions to get up-to-date AWS regions lists."
 readme = "README.md"
 license = "MIT"
