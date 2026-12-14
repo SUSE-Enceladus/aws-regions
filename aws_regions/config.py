@@ -1,51 +1,75 @@
-import dataclasses
+from collections.abc import Mapping
 from dataclasses import dataclass, field
+from typing import Any
 
 import yaml
 
+_SECTIONS = ("regions", "ignored_regions")
 
-@dataclass
+
+class ConfigError(Exception):
+    """The configuration file exists but cannot be used."""
+
+
+@dataclass(frozen=True, slots=True)
+class PartitionConfig:
+    regions: tuple[str, ...] = ()
+    ignored_regions: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class Config:
-    regions_aws: list = field(default_factory=list)
-    regions_aws_cn: list = field(default_factory=list)
-    regions_aws_us_gov: list = field(default_factory=list)
-    regions_aws_eusc: list = field(default_factory=list)
-    ignored_regions_aws: list = field(default_factory=list)
-    ignored_regions_aws_cn: list = field(default_factory=list)
-    ignored_regions_aws_us_gov: list = field(default_factory=list)
-    ignored_regions_aws_eusc: list = field(default_factory=list)
+    partitions: Mapping[str, PartitionConfig] = field(default_factory=dict)
 
     @classmethod
     def load_from_file(cls, filename: str) -> "Config":
         with open(filename, "r") as fh:
-            yaml_data = yaml.safe_load(fh)
+            try:
+                yaml_data = yaml.safe_load(fh)
+            except yaml.YAMLError as exc:
+                raise ConfigError(f"{filename}: invalid YAML: {exc}") from exc
 
         if not isinstance(yaml_data, dict):
             return cls()
 
-        attrs = {}
-        fields = {}
-
-        for f in dataclasses.fields(cls):
-            fields[f.name] = f.type
-
-        for section, section_data in yaml_data.items():
-            if not isinstance(section_data, dict):
-                continue
-            for k, v in section_data.items():
-                attr = f"{section}_{k}"
-                attr_type = fields.get(attr, None)
-                if callable(attr_type):
-                    attrs[attr] = attr_type(v)
-
-        return cls(**attrs)
+        regions, ignored_regions = (
+            _read_section(filename, yaml_data, section) for section in _SECTIONS
+        )
+        return cls(
+            {
+                partition: PartitionConfig(
+                    regions.get(partition, ()), ignored_regions.get(partition, ())
+                )
+                for partition in regions.keys() | ignored_regions.keys()
+            }
+        )
 
     def get_custom_regions(self, partition: str) -> list[str]:
-        regions: list[str] = getattr(self, f"regions_{partition.replace('-', '_')}", [])
-        return regions
+        return list(self._get_partition(partition).regions)
 
     def get_custom_ignored_regions(self, partition: str) -> list[str]:
-        regions: list[str] = getattr(
-            self, f"ignored_regions_{partition.replace('-', '_')}", []
-        )
-        return regions
+        return list(self._get_partition(partition).ignored_regions)
+
+    def _get_partition(self, partition: str) -> PartitionConfig:
+        return self.partitions.get(partition, PartitionConfig())
+
+
+def _read_section(
+    filename: str, yaml_data: dict[str, Any], section: str
+) -> dict[str, tuple[str, ...]]:
+    """Read one top-level section, keyed by partition name.
+
+    Partition keys may use underscores instead of dashes (``aws_us_gov``).
+    """
+    section_data = yaml_data.get(section)
+    if not isinstance(section_data, dict):
+        return {}
+
+    result = {}
+    for key, names in section_data.items():
+        if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
+            raise ConfigError(
+                f"{filename}: {section}.{key} must be a list of region names"
+            )
+        result[str(key).replace("_", "-")] = tuple(names)
+    return result

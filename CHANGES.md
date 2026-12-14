@@ -2,11 +2,27 @@ Unreleased
 ==========
 
 - Drop support for Python 3.10. The minimum supported version is now 3.11.
+- **Breaking:** `Config` no longer has one attribute per partition
+  (`regions_aws`, `ignored_regions_aws_cn`, ...). It holds a `partitions`
+  mapping of partition name to `PartitionConfig(regions, ignored_regions)`.
+  `Config.get_custom_regions()` and `get_custom_ignored_regions()` are
+  unchanged. Configuration files are read the same way, and partition keys
+  may be written with dashes or underscores (`aws-cn` or `aws_cn`).
+- Region values in a configuration file must be a list of strings, otherwise
+  `ConfigError` is raised. Before, a plain string was split into characters
+  and other types failed with `TypeError`.
+- Require `requests>=2.32.2` and `PyYAML>=6.0`.
+- `get_regions` returns the regions of a partition sorted and without
+  duplicates, so the result no longer varies between runs.
+  `get_all_regions` lists the partitions in a fixed order, each sorted.
 - `get_endpoints` now uses a 30 second timeout and raises
   `requests.HTTPError` for HTTP error responses instead of failing later
   while parsing the body.
 - `get_regions` returns an empty list for a partition that is not in the
   endpoints data instead of raising `TypeError`.
+- A configuration file that is not valid YAML now raises
+  `aws_regions.config.ConfigError`, naming the file, instead of leaking
+  `yaml.YAMLError`. A missing file is still ignored.
 - Configuration files that are empty, are not a mapping, or contain
   sections that are not mappings no longer raise; those parts are ignored.
 - Migrate packaging to Poetry (`poetry-core`) and update the OBS spec build

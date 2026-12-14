@@ -19,8 +19,8 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
 ]
 dependencies = [
-    "requests",
-    "PyYAML",
+    "requests>=2.32.2",
+    "PyYAML>=6.0",
 ]
 
 [project.urls]

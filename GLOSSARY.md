@@ -24,7 +24,7 @@ A user-specified region identifier configured to be excluded and filtered out fr
 A YAML document located by default at `~/.config/aws_regions.config` or provided as an override path, specifying customized region additions and exclusions per partition.
 
 ## Config _(unconfirmed)_
-The in-memory, parsed form of a Configuration File (`aws_regions.config.Config`), holding the Custom Regions and Ignored Regions for each partition. Partitions that are not configured yield empty lists.
+The in-memory, parsed form of a Configuration File (`aws_regions.config.Config`), holding a `PartitionConfig` with the Custom Regions and Ignored Regions of each configured partition. Partitions that are not configured yield empty lists. A Configuration File that cannot be used raises `ConfigError`.
 
 ## Partition Data _(unconfirmed)_
 The subset of the upstream endpoints document describing a single partition, including its identifier, name, and registered regions dictionary.
